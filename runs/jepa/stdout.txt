@@ -1,0 +1,5 @@
+[memguard 2026-11-10 02:10:44] started pid=20144 cmd=python -m ajepa.train --out runs/jepa --jepa 1 --d 320 --n-head 5 --threads 14 --hours 2.4 --eval-every 250 --eval-batches 30 --tok-budget 8192 min_avail=1.5GB max_rss=6.5GB
+params=13.41M train=105880 val=5581 jepa=1
+{"step": 20, "t": 87, "lr": 0.000755768014738957, "gn": 4.798, "tok_s": 1711, "rss_gb": 1.13, "lm": 7.5847, "ntok": 2568, "intent": 0.1241, "world": 0.12, "sigreg": 3.9757, "loss": 8.2264}
+{"step": 40, "t": 188, "lr": 0.001499988181928527, "gn": 2.887, "tok_s": 1580, "rss_gb": 1.14, "lm": 4.4423, "ntok": 1091, "intent": 0.1496, "world": 0.1327, "sigreg": 8.6302, "loss": 5.5876}
+{"step": 60, "t": 286, "lr": 0.0014993709235061132, "gn": 6.164, "tok_s": 1593, "rss_gb": 0.97, "lm": 7.4002, "ntok": 5627, "intent": 0.16, "world": 0.3598, "sigreg": 2.3649, "loss": 8.1565}

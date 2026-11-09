@@ -31,10 +31,11 @@ class Data:
         self.nxt, self.no = z["nxt"], z["nxt_off"]
         self.meta = z["meta"]
         self.max_len = max_len
+        self.tgt_max = 256
         self.lens = np.diff(self.mo)
         self.n = len(self.meta)
 
-    def batches(self, tok_budget, rng, shuffle=True):
+    def batches(self, tok_budget, rng, shuffle=True, max_seqs=24):
         """Length-bucketed batches with ~tok_budget padded tokens each."""
         idx = rng.permutation(self.n) if shuffle else np.arange(self.n)
         chunk = 2048
@@ -46,7 +47,7 @@ class Data:
             mx = 0
             for i in c:
                 L = min(self.lens[i], self.max_len)
-                if b and max(mx, L) * (len(b) + 1) > tok_budget:
+                if b and (max(mx, L) * (len(b) + 1) > tok_budget or len(b) >= max_seqs):
                     out.append(b); b, mx = [], 0
                 b.append(i); mx = max(mx, L)
             if b:
@@ -55,7 +56,7 @@ class Data:
             rng.shuffle(out)
         return out
 
-    def collate(self, ids):
+    def collate(self, ids, jepa_max=16, rng=None):
         B = len(ids)
         rows = [self.main[self.mo[i]:self.mo[i + 1]].astype(np.int64) for i in ids]
         meta = self.meta[ids].copy()
@@ -69,9 +70,18 @@ class Data:
         x = np.full((B, T), PAD, np.int64)
         for k, r in enumerate(rows):
             x[k, :len(r)] = r
+        # JEPA targets on a random subset of <= jepa_max samples (bounds memory; LLM-JEPA "loss dropout")
+        rng = rng or np.random.default_rng(0)
+        sub = np.sort(rng.permutation(B)[:jepa_max])
         # action target sequences: <|act|> action <|emb|>
-        acts = [np.concatenate([r[m[0] - 1:m[1] - 1], [EMB]]) for r, m in zip(rows, meta)]
-        nxts = [self.nxt[self.no[i]:self.no[i + 1]].astype(np.int64) for i in ids]
+        # (long reasoning answers: keep <|act|> + the last tgt_max-2 tokens, where the answer / tool call is)
+        acts = []
+        for k in sub:
+            seg = rows[k][meta[k, 0] - 1:meta[k, 1] - 1]
+            if len(seg) > self.tgt_max - 1:
+                seg = np.concatenate([seg[:1], seg[-(self.tgt_max - 2):]])
+            acts.append(np.concatenate([seg, [EMB]]))
+        nxts = [self.nxt[self.no[ids[k]]:self.no[ids[k] + 1]].astype(np.int64) for k in sub]
         has_next = np.array([len(n) > 0 for n in nxts])
         tg = acts + [n for n in nxts if len(n)]
         Tt = max(len(t) for t in tg)
@@ -80,11 +90,11 @@ class Data:
             y[k, :len(t)] = t
         tlen = np.array([len(t) for t in tg])
         return (torch.from_numpy(x), torch.from_numpy(meta), torch.from_numpy(y),
-                torch.from_numpy(tlen), torch.from_numpy(has_next))
+                torch.from_numpy(tlen), torch.from_numpy(has_next), torch.from_numpy(sub))
 
 
 def compute_loss(model, sig, batch, args, use_jepa):
-    x, meta, y, tlen, has_next = batch
+    x, meta, y, tlen, has_next, sub = batch
     B = x.size(0)
     h = model.hidden(x)
     # next-token loss on action tokens (+<|eoa|>) only
@@ -102,12 +112,13 @@ def compute_loss(model, sig, batch, args, use_jepa):
     if use_jepa:
         ht = model.hidden(y)
         z = model.enc_proj(ht[torch.arange(y.size(0)), tlen - 1])
-        z_act, z_next = z[:B], z[B:]
-        bi = torch.arange(B)
-        p_act = model.pred_act(h[bi, meta[:, 2]])
+        S = sub.numel()
+        z_act, z_next = z[:S], z[S:]
+        bi, ms = sub, meta[sub]
+        p_act = model.pred_act(h[bi, ms[:, 2]])
         l_int = F.mse_loss(p_act, z_act)
         if has_next.any():
-            p_obs = model.pred_obs(h[bi[has_next], meta[has_next, 3]])
+            p_obs = model.pred_obs(h[bi[has_next], ms[has_next, 3]])
             l_wm = F.mse_loss(p_obs, z_next)
         else:
             l_wm = torch.zeros(())
@@ -125,7 +136,7 @@ def evaluate(model, sig, data, args, use_jepa, max_batches=60):
     bs = data.batches(args.tok_budget, rng)[:max_batches]
     agg, ntok = {}, 0
     for ids in bs:
-        _, o = compute_loss(model, sig, data.collate(ids), args, True)
+        _, o = compute_loss(model, sig, data.collate(ids, args.jepa_max), args, True)
         w = o["ntok"]
         ntok += w
         for k, v in o.items():
@@ -145,6 +156,7 @@ def main():
     ap.add_argument("--alpha", type=float, default=1.0)
     ap.add_argument("--lam", type=float, default=0.1)
     ap.add_argument("--slices", type=int, default=512)
+    ap.add_argument("--jepa-max", type=int, default=16, help="max samples per batch that get JEPA targets")
     ap.add_argument("--lr", type=float, default=1.5e-3)
     ap.add_argument("--min-lr-frac", type=float, default=0.05)
     ap.add_argument("--wd", type=float, default=0.1)
@@ -213,7 +225,7 @@ def main():
                 lr = args.lr * (args.min_lr_frac + (1 - args.min_lr_frac) * 0.5 * (1 + math.cos(math.pi * q)))
             for g in opt.param_groups:
                 g["lr"] = lr
-            batch = tr.collate(ids)
+            batch = tr.collate(ids, args.jepa_max, rng)
             loss, o = compute_loss(model, sig, batch, args, bool(args.jepa))
             opt.zero_grad(set_to_none=True)
             loss.backward()
