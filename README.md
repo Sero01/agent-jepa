@@ -5,7 +5,7 @@ Research notes and code for a **~13M-parameter language model for agentic coding
 * 📚 **Research findings:** [`docs/research.md`](docs/research.md) covers JEPA, LeJEPA/SIGReg, LeWorldModel (the 15M JEPA world model), LLM-JEPA, Semantic Tube Prediction, JEPA-Reasoner, HRM/TRM tiny recursive reasoners, and how agentic/reasoning models are trained.
 * 🧠 **Model design and rationale:** [`docs/design.md`](docs/design.md)
 * 🗂️ **Datasets and the "can we get frontier reasoning tokens?" survey:** [`docs/datasets.md`](docs/datasets.md)
-* 📈 **Results:** [`docs/results.md`](docs/results.md). First run is a negative result: at 13M params / 2.4 CPU-h the plain NTP baseline beats AgentJEPA (α=1) on held-out loss and tool-call accuracy (15.3% vs 8.5% exact next SWE action).
+* 📈 **Results:** [`docs/results.md`](docs/results.md). First run is a negative result: at 13M params / 2.4 CPU-h the plain NTP baseline beats AgentJEPA (α=1) on held-out loss and tool-call accuracy (15.3% vs 8.5% exact next SWE action). A light-JEPA follow-up (α=0.1) roughly ties the baseline on behaviour but is still slightly worse on loss and ~30% slower.
 
 ## The idea in one picture
 

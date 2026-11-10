@@ -1,57 +1,79 @@
-"""Compare AgentJEPA vs baseline eval curves (from runs/*/log.jsonl) and the decoding eval.
+"""Compare eval curves of several runs (runs/<name>/log.jsonl) and their decoding evals.
 
-Usage: python scripts/compare.py [runs/eval_results.json]  -> prints markdown
+Usage: python scripts/compare.py [--runs base jepa jepa_light] [eval_results.json ...]  -> prints markdown
+The first run in --runs is the reference (baseline).
 """
+import argparse
 import json
-import sys
+import os
 
 
 def evals(path):
-    out = []
+    out, final = {}, None
     for l in open(path):
         j = json.loads(l)
         if "eval" in j:
-            out.append((j["step"], j["t"], j["eval"]["lm"]))
+            out[j["step"]] = (j["t"], j["eval"]["lm"])
         if "final_eval" in j:
-            out.append((j["step"], j["t"], j["final_eval"]["lm"], "final"))
-    return out
+            final = (j["step"], j["t"], j["final_eval"]["lm"])
+    return out, final
 
 
 def at_time(ev, t):
+    """lm of the last eval at or before wall-clock t (seconds)."""
     best = None
-    for e in ev:
-        if e[1] <= t:
-            best = e
+    for s in sorted(ev):
+        if ev[s][0] <= t:
+            best = (s, ev[s][1])
     return best
 
 
-j, b = evals("runs/jepa/log.jsonl"), evals("runs/base/log.jsonl")
-print("### Held-out action-token loss (val repos), every eval\n")
-print("| step | AgentJEPA t(min) | AgentJEPA lm | Baseline t(min) | Baseline lm |")
-print("|---:|---:|---:|---:|---:|")
-bs = {e[0]: e for e in b if len(e) == 3}
-js = {e[0]: e for e in j if len(e) == 3}
-for s in sorted(set(bs) | set(js)):
-    je, be = js.get(s), bs.get(s)
-    print(f"| {s} | {je[1]/60:.0f} | {je[2]:.3f} |" if je else f"| {s} | | |", end="")
-    print(f" {be[1]/60:.0f} | {be[2]:.3f} |" if be else " | |")
-fj = [e for e in j if len(e) == 4]
-fb = [e for e in b if len(e) == 4]
-if fj and fb:
-    print(f"\n**Final (equal wall-clock {fj[0][1]/3600:.1f} h):** AgentJEPA lm {fj[0][2]:.3f} @ step {fj[0][0]} vs "
-          f"Baseline lm {fb[0][2]:.3f} @ step {fb[0][0]}")
-    # equal-step comparison: baseline eval nearest to the JEPA's final step
-    near = min((e for e in b if len(e) == 3), key=lambda e: abs(e[0] - fj[0][0]))
-    print(f"\n**Equal steps:** AgentJEPA {fj[0][2]:.3f} @ {fj[0][0]} vs Baseline {near[2]:.3f} @ {near[0]}")
+ap = argparse.ArgumentParser()
+ap.add_argument("--runs", nargs="+", default=["base", "jepa", "jepa_light"])
+ap.add_argument("results", nargs="*")
+a = ap.parse_args()
+runs = [r for r in a.runs if os.path.exists(f"runs/{r}/log.jsonl")]
+E = {r: evals(f"runs/{r}/log.jsonl") for r in runs}
 
-if len(sys.argv) > 1:
-    r = json.load(open(sys.argv[1]))
+print("### Held-out action-token loss (val repos), every eval\n")
+print("| step | " + " | ".join(f"{r} t(min) | {r} lm" for r in runs) + " |")
+print("|---:|" + "---:|---:|" * len(runs))
+for s in sorted(set().union(*[E[r][0] for r in runs])):
+    row = []
+    for r in runs:
+        e = E[r][0].get(s)
+        row.append(f"{e[0]/60:.0f} | {e[1]:.3f}" if e else " | ")
+    print(f"| {s} | " + " | ".join(row) + " |")
+
+ref = runs[0]
+print("\n**Final (equal wall-clock):** " + "; ".join(
+    f"{r} {E[r][1][2]:.3f} @ step {E[r][1][0]}" for r in runs if E[r][1]))
+print("\n**Equal steps (vs %s eval nearest the run's final step):**" % ref)
+for r in runs[1:]:
+    if not E[r][1]:
+        continue
+    fs = E[r][1][0]
+    ns = min(E[ref][0], key=lambda s: abs(s - fs))
+    print(f"- {r} {E[r][1][2]:.3f} @ {fs} vs {ref} {E[ref][0][ns][1]:.3f} @ {ns}")
+print("\n**Equal wall-clock at intermediate times (%s lm at the same minute):**" % ref)
+for r in runs[1:]:
+    pts = []
+    for s, (t, lm) in sorted(E[r][0].items()):
+        b = at_time(E[ref][0], t)
+        if b:
+            pts.append(f"{t/60:.0f}min {lm:.3f} vs {b[1]:.3f}")
+    print(f"- {r}: " + ", ".join(pts))
+
+if a.results:
+    R = {}
+    for f in a.results:
+        R.update(json.load(open(f)))
     keys = ["step", "ce_swe", "ce_agent", "ce_reasoning",
             "swe_well_formed", "swe_tool", "swe_subcmd", "swe_target", "swe_exact", "swe_n",
             "agent_well_formed", "agent_tool", "agent_subcmd", "agent_target", "agent_exact", "agent_n"]
-    names = list(r)
+    names = list(R)
     print("\n### Greedy-decoding tool-call eval (held-out)\n")
     print("| metric | " + " | ".join(n.split("/")[1] for n in names) + " |")
     print("|---|" + "---:|" * len(names))
     for k in keys:
-        print(f"| {k} | " + " | ".join(str(r[n].get(k)) for n in names) + " |")
+        print(f"| {k} | " + " | ".join(str(R[n].get(k)) for n in names) + " |")
