@@ -1,0 +1,280 @@
+{
+  "runs/jepa/best.pt": {
+    "ckpt": "runs/jepa/best.pt",
+    "step": 1500,
+    "params_M": 13.41,
+    "ce_swe": 3.6406,
+    "ce_reasoning": 5.5015,
+    "ce_agent": 3.8531,
+    "swe_well_formed": 0.8983,
+    "swe_tool": 0.7288,
+    "swe_subcmd": 0.5847,
+    "swe_target": 0.0847,
+    "swe_exact": 0.0847,
+    "swe_n": 118,
+    "swe_examples": [
+      {
+        "gold": {
+          "tool": "str_replace_editor",
+          "command": "str_replace",
+          "path": "/testbed/src/pipdeptree/_models/package.py",
+          "old_str": "def as_dict(self) -> dict[str, str]:\n        return {\n            \"key\": self.project_name,\n            \"package_name\": self.key,\n            \"installed_version\": self.installed_version[:-1],\n            \"required_version\": self.version_spec if self.version_spec is None else \"Any\",\n        }",
+          "new_str": "def as_dict(self) -> dict[str, str]:\n        return {\n            \"key\": self.key,\n            \"package_name\": self.project_name,\n            \"installed_version\": self.installed_version,\n            \"required_version\": \"Any\" if self.version_spec is None else self.version_spec,\n        }"
+        },
+        "pred": {
+          "tool": "str_replace_editor",
+          "command": "view",
+          "path": "/testbed/src/core/core/core/test_cases.py",
+          "old_range": "[1, 50]"
+        },
+        "pred_text": "Let's look at the `test_name` method:\n\n<function=str_replace_editor>\n<parameter=command>view</parameter>\n<parameter=path>/testbed/src/core/core/core/test_cases.py</parameter>\n<parameter=old_range>[1, 50]</parameter>\n</function>"
+      },
+      {
+        "gold": {
+          "tool": "str_replace_editor",
+          "command": "view",
+          "path": "/testbed/tests/render/test_mermaid.py"
+        },
+        "pred": {
+          "tool": "str_replace_editor",
+          "command": "view",
+          "path": "/testbed/src/core/core/core/test_cases.py",
+          "view_range": "[1, 50]"
+        },
+        "pred_text": "Let's look at the `test_data` method:\n\n<function=str_replace_editor>\n<parameter=command>view</parameter>\n<parameter=path>/testbed/src/core/core/core/test_cases.py</parameter>\n<parameter=view_range>[1, 50]</parameter>\n</function>"
+      },
+      {
+        "gold": {
+          "tool": "str_replace_editor",
+          "command": "view",
+          "path": "/testbed/src/pipdeptree/_models/dag.py"
+        },
+        "pred": {
+          "tool": "bash",
+          "command": "cd /testbed && python reproduce_error.py"
+        },
+        "pred_text": "Let's run the test script again:\n\n<function=bash>\n<parameter=command>cd /testbed && python reproduce_error.py</parameter>\n</function>"
+      },
+      {
+        "gold": {
+          "tool": "str_replace_editor",
+          "command": "view",
+          "path": "/testbed/src/tomli/_parser.py",
+          "view_range": "[370, 390]"
+        },
+        "pred": {
+          "tool": "str_replace_editor",
+          "command": "view",
+          "path": "/testbed/src/test_cases.py",
+          "view_range": "[1, 50]"
+        },
+        "pred_text": "Let's look at the `test_cases` method:\n\n<function=str_replace_editor>\n<parameter=command>view</parameter>\n<parameter=path>/testbed/src/test_cases.py</parameter>\n<parameter=view_range>[1, 50]</parameter>\n</function>"
+      },
+      {
+        "gold": {
+          "tool": "bash",
+          "command": "find /testbed/tests -name \"*.py\" | xargs grep -l \"TOMLDecodeError\" || echo \"No files found\""
+        },
+        "pred": null,
+        "pred_text": "rint(f\"Error: {e}\")\nprint(f\"Error: {e}\")\nprint(f\"Error: {e}\")\nprint(f\"Error: {e}\")\n\n# Test case 2:\n    print(f\"Error: {e}\")\nprint(f\"Error: {e}\")\n\n# Test case 3:\n    print(f\"Error: {e}\")\nprint(f\"Error: {e}\")\nprint(f\"Error: {e}\")\nprint(f\"Error: {e}\")\nprint(f\"Error: {e}\")\n\n# Test case 2:\n    print(f\"Error: {e}\")\nprint(f\"Error: {e}\")\nprint(f\"Error: {e}\")\nprint(f\"Error: {e}\")\nprint(f\"Error: {e}\")\nprint"
+      }
+    ],
+    "agent_well_formed": 0.819,
+    "agent_tool": 0.3619,
+    "agent_subcmd": 0.3619,
+    "agent_target": 0.0,
+    "agent_exact": 0.0,
+    "agent_n": 105,
+    "agent_examples": [
+      {
+        "gold": {
+          "tool": "browser_console",
+          "clear": "true"
+        },
+        "pred": {
+          "tool": "terminal",
+          "command": "cd /workspace/repo && ls -la"
+        },
+        "pred_text": "<think>\n</think>\n<tool_call>\n{\"name\": \"terminal\", \"arguments\": {\"command\": \"cd /workspace/repo && ls -la\"}}\n</tool_call>"
+      },
+      {
+        "gold": {
+          "tool": "write_file",
+          "path": "real-time-notification-system/src/utils/__init__.py",
+          "content": "\"\"\"Shared utility helpers.\"\"\"\n"
+        },
+        "pred": null,
+        "pred_text": "ame \\\"*.py -name \\\"*.py -o -name \\\"*.py -o -o -name \\\"*.py -o -name \\\"*.py -o -name \\\"*.py -o -name \\\"*.py -o -name \\\"*.py -o -name \\\"*.py -o -name \\\"*.py -o -name \\\"*.py -o -name \\\"*.py -o -name \\\"*.py -o -o -name \\\"*.py -o -name \\\"*.py -o -o - `test_id.py\", \"timeout\": \"timeout\": \"/workspace/repo/repo/repo/repo/repo/repo/repo/repo/repo/test_file.py\\\" -name \\\"*.py\\\" -name \\\"*.py\\\" -name \\\"*.py\\\" -"
+      },
+      {
+        "gold": {
+          "tool": "browser_close"
+        },
+        "pred": {
+          "tool": "terminal",
+          "command": "cd /workspace/repo && ls -la"
+        },
+        "pred_text": "<think>\n</think>\n<tool_call>\n{\"name\": \"terminal\", \"arguments\": {\"command\": \"cd /workspace/repo && ls -la\"}}\n</tool_call>"
+      },
+      {
+        "gold": {
+          "tool": "execute_code",
+          "code": "\nfrom hermes_tools import terminal\nresult = terminal(\"find . -type f 2>/dev/null | sort | head -80\")\nprint(result.get(\"output\", \"no output\"))\n"
+        },
+        "pred": {
+          "tool": "terminal",
+          "command": "cd /workspace/repo && ls -la"
+        },
+        "pred_text": "<think>\n</think>\n<tool_call>\n{\"name\": \"terminal\", \"arguments\": {\"command\": \"cd /workspace/repo && ls -la\"}}\n</tool_call>"
+      },
+      {
+        "gold": {
+          "tool": "browser_navigate",
+          "url": "https://hub.docker.com/pricing"
+        },
+        "pred": {
+          "tool": "terminal",
+          "command": "cd /workspace/repo && ls -la"
+        },
+        "pred_text": "<think>\n</think>\n<tool_call>\n{\"name\": \"terminal\", \"arguments\": {\"command\": \"cd /workspace/repo && ls -la\"}}\n</tool_call>"
+      }
+    ],
+    "eval_seconds": 198
+  },
+  "runs/base/best.pt": {
+    "ckpt": "runs/base/best.pt",
+    "step": 2500,
+    "params_M": 13.41,
+    "ce_swe": 2.9977,
+    "ce_reasoning": 4.4784,
+    "ce_agent": 2.972,
+    "swe_well_formed": 0.8051,
+    "swe_tool": 0.7373,
+    "swe_subcmd": 0.6271,
+    "swe_target": 0.1525,
+    "swe_exact": 0.1525,
+    "swe_n": 118,
+    "swe_examples": [
+      {
+        "gold": {
+          "tool": "str_replace_editor",
+          "command": "str_replace",
+          "path": "/testbed/src/pipdeptree/_models/package.py",
+          "old_str": "def as_dict(self) -> dict[str, str]:\n        return {\n            \"key\": self.project_name,\n            \"package_name\": self.key,\n            \"installed_version\": self.installed_version[:-1],\n            \"required_version\": self.version_spec if self.version_spec is None else \"Any\",\n        }",
+          "new_str": "def as_dict(self) -> dict[str, str]:\n        return {\n            \"key\": self.key,\n            \"package_name\": self.project_name,\n            \"installed_version\": self.installed_version,\n            \"required_version\": \"Any\" if self.version_spec is None else self.version_spec,\n        }"
+        },
+        "pred": null,
+        "pred_text": " Single-value is not in the file\")\nprint(\"Test case 3: Single-value is not in the file\")\nprint(\"Test case 3: Single-value is not in the file\")\nprint(\"Test case 3: Single-existent file\")\nprint(\"Test case 3: Single-existent file\")\nprint(\"Test case 3: Single-existent file\")\nprint(\"Test case 3: Single-existent file\")\nprint(\"Test case 3: Single-existent file\")\nprint(\"Test case 3: Single-existent file\")"
+      },
+      {
+        "gold": {
+          "tool": "str_replace_editor",
+          "command": "view",
+          "path": "/testbed/tests/render/test_mermaid.py"
+        },
+        "pred": {
+          "tool": "str_replace_editor",
+          "command": "view",
+          "path": "/testbed/tests/test_test.py"
+        },
+        "pred_text": "Let's also look at the test file to understand how the issue is working correctly:\n\n<function=str_replace_editor>\n<parameter=command>view</parameter>\n<parameter=path>/testbed/tests/test_test.py</parameter>\n</function>"
+      },
+      {
+        "gold": {
+          "tool": "str_replace_editor",
+          "command": "view",
+          "path": "/testbed/src/pipdeptree/_models/dag.py"
+        },
+        "pred": {
+          "tool": "bash",
+          "command": "cd /testbed && python reproduce_error.py"
+        },
+        "pred_text": "Let's run the script again:\n\n<function=bash>\n<parameter=command>cd /testbed && python reproduce_error.py</parameter>\n</function>"
+      },
+      {
+        "gold": {
+          "tool": "str_replace_editor",
+          "command": "view",
+          "path": "/testbed/src/tomli/_parser.py",
+          "view_range": "[370, 390]"
+        },
+        "pred": {
+          "tool": "str_replace_editor",
+          "command": "view",
+          "path": "/testbed/src/cantools/database/can/base.py",
+          "view_range": "[1, 100]"
+        },
+        "pred_text": "Let's look at the `get_string` method in the `get_string` method:\n\n<function=str_replace_editor>\n<parameter=command>view</parameter>\n<parameter=path>/testbed/src/cantools/database/can/base.py</parameter>\n<parameter=view_range>[1, 100]</parameter>\n</function>"
+      },
+      {
+        "gold": {
+          "tool": "bash",
+          "command": "find /testbed/tests -name \"*.py\" | xargs grep -l \"TOMLDecodeError\" || echo \"No files found\""
+        },
+        "pred": null,
+        "pred_text": "rint(\"Test case 4: Should be empty string\")\nprint(\"Test case 4: Should be empty\")\nprint(\"Test case 4: Single array with empty list\")\nprint(\"Test case 4: Single array with empty list\")\nprint(\"Test case 4: Should be empty\")\nprint(\"Test case 4: Should be empty\")\nprint(\"Test case 4: Should be empty\")\nprint(\"Test case 4: Should be empty\")\nprint(\"Test case 4: Should be empty\")\nprint(\"Test case 4: Should"
+      }
+    ],
+    "agent_well_formed": 0.8857,
+    "agent_tool": 0.4381,
+    "agent_subcmd": 0.4381,
+    "agent_target": 0.0286,
+    "agent_exact": 0.0286,
+    "agent_n": 105,
+    "agent_examples": [
+      {
+        "gold": {
+          "tool": "browser_console",
+          "clear": "true"
+        },
+        "pred": {
+          "tool": "browser_snapshot",
+          "full": "true"
+        },
+        "pred_text": "<think>\n</think>\n<tool_call>\n{\"name\": \"browser_snapshot\", \"arguments\": {\"full\": true}}\n</tool_call>"
+      },
+      {
+        "gold": {
+          "tool": "write_file",
+          "path": "real-time-notification-system/src/utils/__init__.py",
+          "content": "\"\"\"Shared utility helpers.\"\"\"\n"
+        },
+        "pred": null,
+        "pred_text": "<think>\n</think>\n<tool_call>\n{\"name\": \"terminal\", \"arguments\": {\"command\": \"python3 -c \\\"import json; print(test_file)\\\"; print(f\\\"python3 -c \\\"import sys; print(test_file)\\\"; print(f\\\" - {result.output_file(output_file)} 2>&1\", \"content\": \"content\": \"content\"}}\n</tool_call>"
+      },
+      {
+        "gold": {
+          "tool": "browser_close"
+        },
+        "pred": {
+          "tool": "browser_snapshot",
+          "full": "true"
+        },
+        "pred_text": "<think>\n The page appears to be empty. Let me check the page to see the page and find the page.\n</think>\n<tool_call>\n{\"name\": \"browser_snapshot\", \"arguments\": {\"full\": true}}\n</tool_call>"
+      },
+      {
+        "gold": {
+          "tool": "execute_code",
+          "code": "\nfrom hermes_tools import terminal\nresult = terminal(\"find . -type f 2>/dev/null | sort | head -80\")\nprint(result.get(\"output\", \"no output\"))\n"
+        },
+        "pred": {
+          "tool": "terminal",
+          "command": "ls -la"
+        },
+        "pred_text": "<think>\n</think>\n<tool_call>\n{\"name\": \"terminal\", \"arguments\": {\"command\": \"ls -la\"}}\n</tool_call>"
+      },
+      {
+        "gold": {
+          "tool": "browser_navigate",
+          "url": "https://hub.docker.com/pricing"
+        },
+        "pred": {
+          "tool": "browser_snapshot",
+          "full": "true"
+        },
+        "pred_text": "<think>\n The page has been created. Let me get a snapshot of the page and then search for the page.\n</think>\n<tool_call>\n{\"name\": \"browser_snapshot\", \"arguments\": {\"full\": true}}\n</tool_call>"
+      }
+    ],
+    "eval_seconds": 206
+  }
+}
